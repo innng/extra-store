@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:v0.23.5
+    command: gateway run
+    restart: unless-stopped
+    ports:
+      - ${APP_PORT}:9119
+    volumes:
+      - ${APP_DATA_DIR}/data:/opt/data
+    environment:
+      - TZ=${TZ}
+      # Keep the data volume owned by the host user, not the image default (10000).
+      - HERMES_UID=1000
+      - HERMES_GID=1000
+      # Gateway and web dashboard share one container; the dashboard is supervised by s6.
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_PUBLIC_URL=${APP_PROTOCOL}://${APP_DOMAIN}
+      - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_BASIC_AUTH_USERNAME}
+      - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD}
+      - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_BASIC_AUTH_SECRET}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS}
+    x-runtipi:
+      internal_port: 9119
+      is_main: true
+    networks:
+      - tipi_main_network
+    labels:
+      traefik.enable: true
+      traefik.http.middlewares.hermes-web-redirect.redirectscheme.scheme: https
+      traefik.http.services.hermes.loadbalancer.server.port: 9119
+      traefik.http.routers.hermes-insecure.rule: Host(`${APP_DOMAIN}`)
+      traefik.http.routers.hermes-insecure.entrypoints: web
+      traefik.http.routers.hermes-insecure.service: hermes
+      traefik.http.routers.hermes-insecure.middlewares: hermes-web-redirect
+      traefik.http.routers.hermes.rule: Host(`${APP_DOMAIN}`)
+      traefik.http.routers.hermes.entrypoints: websecure
+      traefik.http.routers.hermes.service: hermes
+      traefik.http.routers.hermes.tls.certresolver: myresolver
+      runtipi.managed: true
+
+networks:
+  tipi_main_network:
+    external: true
+
+x-runtipi:
+  schema_version: 2

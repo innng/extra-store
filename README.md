@@ -14,6 +14,7 @@ used). Every app ships a `config.json` validated against
 |-----|------------|-------|
 | [`calibre-web`](apps/calibre-web) | Calibre-Web Automated (pinned `v4.0.8`) with built-in KOReader Kosync | Official-style split library layout; universal-calibre conversion |
 | [`cloudflared`](apps/cloudflared) | Cloudflare Tunnel for ingress without open ports | Host networking; reaches Traefik on localhost |
+| [`hermes`](apps/hermes) | Self-hosted AI agent with a web dashboard and Telegram bot | Gateway + dashboard in one container; basic auth and Telegram allowlist |
 | [`readeck`](apps/readeck) | Private bookmark manager and read-later service | Image pinned to a Readeck release |
 | [`stremio-server`](apps/stremio-server) | Stremio streaming server for Web Stremio | Root redirects to the Web Stremio shell pointed back at this server |
 
@@ -46,6 +47,19 @@ Then **Apps → Browse → extra-store** and install what you need.
 2. Enter the token in the app's form field (`TUNNEL_TOKEN`, stored as a secret).
 3. Route hostnames in the Cloudflare dashboard; the container runs with host
    networking so it reaches Traefik on localhost.
+
+### hermes
+
+1. Install the app and fill in the dashboard username, password, Telegram bot
+   token, and allowed Telegram user IDs.
+2. Expose the app and point its hostname at your domain.
+3. Sign in at the app domain, then add a model provider API key in the
+   dashboard before sending the agent its first message.
+4. Data persists under `${APP_DATA_DIR}/data`; the image is pinned to a Hermes
+   Agent release (`v0.23.5`).
+5. If dashboard login cookies misbehave behind Traefik, add Traefik's network to
+   `dashboard.trusted_proxies` in `app-data/extra-store/hermes/data/config.yaml`
+   (`172.18.0.0/16` on a default Runtipi install) and restart the app.
 
 ### readeck
 

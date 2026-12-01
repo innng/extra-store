@@ -1,0 +1,68 @@
+{
+  "$schema": "../app-info-schema.json",
+  "id": "hermes",
+  "name": "Hermes Agent",
+  "version": "v0.23.5",
+  "available": true,
+  "exposable": true,
+  "port": 9119,
+  "tipi_version": 1,
+  "categories": ["ai"],
+  "description": "Self-hosted AI agent from Nous Research. Runs the Hermes gateway with its web dashboard and a Telegram bot in one container.",
+  "short_desc": "Self-hosted AI agent with a web dashboard.",
+  "author": "Nous Research",
+  "source": "https://github.com/NousResearch/hermes-agent",
+  "website": "https://hermes-agent.nousresearch.com/",
+  "form_fields": [
+    {
+      "type": "text",
+      "label": "Dashboard username",
+      "env_variable": "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
+      "default": "admin",
+      "required": true,
+      "min": 1,
+      "max": 64
+    },
+    {
+      "type": "password",
+      "label": "Dashboard password",
+      "hint": "Used to sign in at the app domain. At least 12 characters.",
+      "env_variable": "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
+      "required": true,
+      "min": 12,
+      "max": 200
+    },
+    {
+      "type": "random",
+      "label": "Session secret",
+      "hint": "Generated automatically. Keeps dashboard sessions valid across restarts.",
+      "env_variable": "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
+      "encoding": "hex",
+      "required": true,
+      "min": 64,
+      "max": 64
+    },
+    {
+      "type": "password",
+      "label": "Telegram bot token",
+      "hint": "Create a bot with @BotFather in Telegram and paste its token here.",
+      "env_variable": "TELEGRAM_BOT_TOKEN",
+      "required": true,
+      "min": 10,
+      "max": 200
+    },
+    {
+      "type": "text",
+      "label": "Telegram allowed users",
+      "hint": "Comma-separated numeric Telegram user IDs allowed to talk to the bot.",
+      "env_variable": "TELEGRAM_ALLOWED_USERS",
+      "required": true,
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "supported_architectures": ["amd64", "arm64"],
+  "created_at": 1796162417821,
+  "updated_at": 1796162417821,
+  "min_tipi_version": "4.5.0"
+}
